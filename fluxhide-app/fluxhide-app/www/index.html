@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FluxHide — где сделано фото</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff3;--surface:#fff;--ink:#121c26;--muted:#5d6b79;--line:#cfd6de;--accent:#2f55e6;--accent-ink:#fff;--soft:#e3e9fb;--ok:#1d8a5b;--mid:#b7791f;--low:#c2413b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151c;--surface:#16212b;--ink:#e7edf3;--muted:#92a1b0;--line:#2a3948;--accent:#7b97ff;--accent-ink:#0e151c;--soft:#1d2a4a;--ok:#4cc38a;--mid:#e0a84a;--low:#ee7b74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e151c;--surface:#16212b;--ink:#e7edf3;--muted:#92a1b0;--line:#2a3948;--accent:#7b97ff;--accent-ink:#0e151c;--soft:#1d2a4a;--ok:#4cc38a;--mid:#e0a84a;--low:#ee7b74;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Sora,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 20px 48px}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.03em}
+.brand span{color:var(--accent)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.03em;margin:28px 0 10px;max-width:16em}
+.lead{color:var(--muted);max-width:34em;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:240px;border:2px dashed var(--line);border-radius:16px;background:var(--surface);text-align:center;padding:20px;cursor:pointer;overflow:hidden;position:relative}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--accent)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop img{max-width:100%;max-height:340px;border-radius:10px;display:block}
+.drop b{font-weight:600}.drop small{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,.link{font:600 15px/1 Sora,system-ui,sans-serif;border-radius:10px;padding:14px 20px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h2{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.2}
+.sub{color:var(--muted);margin:2px 0 14px}
+.meter{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:6px 0 4px}
+.meter i{height:14px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--c)}
+.conf{font-size:13px;color:var(--muted)}
+.street{border-left:4px solid var(--accent);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 14px}
+.street b{display:block;font-weight:600;font-size:17px;line-height:1.3}
+.street span{color:var(--muted);font-size:13px}
+.street.none{border-left-color:var(--line);background:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip a{color:var(--accent);font-weight:600}
+svg.map{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:block}
+svg.map .g{stroke:var(--line);stroke-width:.4}
+svg.map .me{fill:var(--accent)}
+svg.map .ring{fill:none;stroke:var(--accent);stroke-width:.8}
+svg.map .alt{fill:var(--muted)}
+h3{font-size:15px;margin:20px 0 8px}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.list li{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+ul.list li b{font-weight:600}
+ul.list li span{color:var(--muted);display:block;font-size:14px}
+.status{color:var(--muted);min-height:1.5em;margin-top:12px}
+.err{color:var(--low)}
+input#key,input#model{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:6px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Flux<span>Hide</span></div>
+  <h1>Где сделано это фото?</h1>
+  <p class="lead">Загрузите снимок, и ИИ по вывескам, архитектуре, дорогам и растительности назовёт место и улицу (если хватит подсказок) и покажет, на чём основан вывод. Бесплатно.</p>
+
+  <div class="grid">
+    <section>
+      <label class="drop" id="drop">
+        <span id="ph"><b>Выберите или перетащите фото</b><br><small>JPEG, PNG, WebP</small></span>
+        <img id="prev" alt="Загруженное фото" hidden>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="row">
+        <button id="go" disabled>Определить место</button>
+        <button id="stop" class="ghost" hidden>Остановить</button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+      <details class="note" id="cfg"><summary>Настройки ИИ</summary>
+        <p>Ключ API Anthropic хранится только на этом устройстве и отправляется только в api.anthropic.com. Получить ключ: console.anthropic.com</p>
+        <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        <input id="model" placeholder="Модель (по умолчанию claude-sonnet-5-5)" autocomplete="off" spellcheck="false">
+        <button id="save" class="ghost">Сохранить</button>
+      </details>
+      <p class="note">Загружайте свои снимки или те, которыми вы вправе пользоваться. Страница ничего не сохраняет: фото уходит только в Anthropic API по вашему ключу.</p>
+    </section>
+    <section id="out" aria-live="polite"></section>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let file = null, ctl = null, gps = null, sample = null, ready = false, maxImgs = 1;
+
+// Настройки и вызов API Anthropic (ключ хранится только на устройстве)
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+maxImgs = 5;
+ready = !!store.get('fh_key');
+$('#model').value = store.get('fh_model');
+$('#cfg').open = !ready;
+$('#save').addEventListener('click', () => {
+  const k = $('#key').value.trim();
+  if (k) store.set('fh_key', k);
+  store.set('fh_model', $('#model').value.trim());
+  ready = !!store.get('fh_key'); $('#key').value = '';
+  status(ready ? 'Настройки сохранены.' : 'Введите API-ключ.', !ready); sync();
+});
+const toB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+async function shrink(f, edge) {
+  const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  const k = Math.min(1, edge / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+}
+const fail = (m, code) => Object.assign(new Error(m), { code });
+async function ask(text, { images, signal }) {
+  const key = store.get('fh_key'); if (!key) throw fail('no key', 'no_key');
+  const content = [];
+  for (const b of images) content.push({ type: 'image', source: { type: 'base64', media_type: b.type || 'image/jpeg', data: await toB64(b) } });
+  content.push({ type: 'text', text });
+  const body = JSON.stringify({ model: store.get('fh_model') || 'claude-sonnet-5-5', max_tokens: 2000, messages: [{ role: 'user', content }] });
+  const headers = { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
+  const url = 'https://api.anthropic.com/v1/messages';
+  const call = window.fluxNative ? window.fluxNative.post(url, headers, body)
+    : fetch(url, { method: 'POST', headers, body, signal }).then(async r => ({ status: r.status, text: await r.text() }));
+  const abort = new Promise((_, rej) => signal.addEventListener('abort', () => rej(fail('cancelled', 'cancelled'))));
+  const res = await Promise.race([call, abort]);
+  if (res.status === 401 || res.status === 403) throw fail('bad key', 'bad_key');
+  if (res.status === 429) throw fail('rate', 'rate_limited');
+  let j; try { j = JSON.parse(res.text); } catch (e) { throw fail('Ответ сервера не разобран (' + res.status + ')'); }
+  if (res.status !== 200) throw fail((j.error && j.error.message) || ('Ошибка ' + res.status));
+  const t = (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('');
+  const a = t.indexOf('{'), z = t.lastIndexOf('}');
+  if (a < 0 || z < a) throw fail('ИИ вернул ответ без данных, попробуйте ещё раз');
+  return JSON.parse(t.slice(a, z + 1));
+}
+
+function sync() { $('#go').disabled = !(ready && file) || !!ctl; }
+const status = (t, bad) => { const s = $('#status'); s.textContent = t || ''; s.className = 'status' + (bad ? ' err' : ''); };
+
+// Чтение GPS из EXIF (только JPEG, прямо в браузере)
+async function readGPS(f) {
+  try {
+    if (!/jpe?g/i.test(f.type)) return null;
+    const b = new DataView(await f.slice(0, 262144).arrayBuffer());
+    if (b.getUint16(0) !== 0xFFD8) return null;
+    for (let o = 2; o < b.byteLength - 10;) {
+      const m = b.getUint16(o), len = b.getUint16(o + 2);
+      if (m === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) return tiff(b, o + 10);
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+function tiff(b, t) {
+  const le = b.getUint16(t) === 0x4949, g = p => b.getUint16(p, le), g4 = p => b.getUint32(p, le);
+  const ifd = t + g4(t + 4); let gp = 0;
+  for (let i = 0, n = g(ifd); i < n; i++) { const e = ifd + 2 + i * 12; if (g(e) === 0x8825) gp = t + g4(e + 8); }
+  if (!gp) return null;
+  const v = {};
+  for (let i = 0, n = g(gp); i < n; i++) {
+    const e = gp + 2 + i * 12, tag = g(e);
+    if (tag === 1 || tag === 3) v[tag] = String.fromCharCode(b.getUint8(e + 8));
+    if (tag === 2 || tag === 4) { const p = t + g4(e + 8); const r = k => g4(p + k) / g4(p + k + 4); v[tag] = r(0) + r(8) / 60 + r(16) / 3600; }
+  }
+  if (v[2] == null || v[4] == null) return null;
+  const lat = v[2] * (v[1] === 'S' ? -1 : 1), lng = v[4] * (v[3] === 'W' ? -1 : 1);
+  return (isFinite(lat) && isFinite(lng) && (lat || lng)) ? { lat, lng } : null;
+}
+
+async function setFile(f) {
+  if (!f || !/^image\//.test(f.type)) { status('Нужен файл-изображение.', true); return; }
+  file = f; gps = null; $('#out').replaceChildren(); status('');
+  const fr = new FileReader();
+  fr.onload = () => { $('#prev').src = fr.result; $('#prev').hidden = false; $('#ph').hidden = true; };
+  fr.readAsDataURL(f);
+  gps = await readGPS(f);
+  if (gps) status('В файле есть GPS-метки, они будут учтены.');
+  sync();
+}
+$('#file').addEventListener('change', e => setFile(e.target.files[0]));
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+
+const num = (v, max) => (typeof v === 'number' && isFinite(v) && Math.abs(v) <= max) ? v : null;
+
+const SCHEMA = `{"place":"short name of the most specific reliable place: landmark, street or neighbourhood","city":"","country":"","street":"street name plus nearest cross street or house number, or empty string","precision":"street|district|city|region|country","lat":number or null,"lng":number or null,"confidence":0-100,"street_confidence":0-100,"summary":"2-3 sentences on why","clues":[{"kind":"short category","detail":"what is visible and what it implies"}],"alternatives":[{"name":"","lat":number or null,"lng":number or null,"confidence":0-100}]}\nAt most 6 clues and 3 alternatives.`;
+const RULES = `Calibration: confidence 90+ only with a famous landmark or several independent confirmations (for example a readable street sign plus matching architecture); 60-89 when country and city are solid; 30-59 for a region or country guess; below 30 when clues are weak. Confidence must be honest, never inflated. street_confidence is separate and usually lower. Fill street only when supported by a readable street sign, a known landmark or building with a known address, a distinctive intersection, or a business whose location you know. Never invent a street; if unsure, leave street empty and lower precision.
+Privacy: never identify or describe real people. Street-level answers are fine for public streets, squares, landmarks, businesses and roads. If the photo shows the inside of a private home, a private yard, or looks aimed at revealing where a specific private person lives, leave street empty and keep precision at district or city.`;
+const gpsLine = () => gps ? `The file's EXIF GPS says ${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}. Check whether the visual clues agree and mention it.\n` : '';
+const imgNote = n => n > 1 ? `Image 1 is the full photo; images 2-${n} are overlapping zoomed crops of it (top-left, top-right, bottom-left, bottom-right) so you can read small text. ` : '';
+
+function promptText(n) {
+  return `You are an expert photo geolocation analyst (GeoGuessr and OSINT style). ${imgNote(n)}Work step by step:
+1. List every observation: readable text and languages, street signs, house numbers, shop names, phone formats, license plates, driving side, road markings, bollards, utility poles, traffic lights, architecture, vegetation, terrain, climate, sun and shadow direction, landmarks.
+2. Form 2-3 hypotheses for country, then city, then district. Test each against all observations and discard any that contradict something.
+3. Street level: name the street and, when possible, the nearest cross street or house number.
+${RULES}
+${gpsLine()}Reply with ONLY a JSON object, no markdown fences. All text values in Russian (keep street names in local spelling and add a Russian transliteration in brackets if the script is not Cyrillic):
+${SCHEMA}`;
+}
+
+function checkText(n, first) {
+  return `You are a skeptical reviewer of a photo geolocation result. ${imgNote(n)}A first analyst answered:
+${JSON.stringify(first)}
+Re-examine the photo. Check every claim against what is actually visible and drop anything unsupported. Look for contradicting evidence (driving side, plates, language, vegetation, architecture). Re-read small text in the crops to improve the street. If the first answer holds, keep it and raise confidence only where you found independent confirmation; if it is shaky or wrong, correct it and lower confidence.
+${RULES}
+${gpsLine()}Return ONLY the final JSON object in this schema, no markdown fences, text values in Russian:
+${SCHEMA}`;
+}
+
+// Фото целиком + 4 увеличенных фрагмента, чтобы ИИ мог прочитать мелкий текст
+async function withTiles(f) {
+  const out = [await shrink(f, 1568)];
+  try {
+    if (maxImgs < 3) return out;
+    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    const W = bmp.width, H = bmp.height;
+    if (Math.min(W, H) >= 700) {
+      const tw = Math.round(W * 0.6), th = Math.round(H * 0.6), k = Math.min(1, 1400 / Math.max(tw, th));
+      for (const [fx, fy] of [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]]) {
+        if (out.length >= maxImgs) break;
+        const c = document.createElement('canvas');
+        c.width = Math.round(tw * k); c.height = Math.round(th * k);
+        c.getContext('2d').drawImage(bmp, Math.round(W * fx), Math.round(H * fy), tw, th, 0, 0, c.width, c.height);
+        const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+        if (b) out.push(b);
+      }
+    }
+    if (bmp.close) bmp.close();
+  } catch (e) {}
+  return out;
+}
+
+$('#go').addEventListener('click', async () => {
+  if (!file || !ready || ctl) return;
+  ctl = new AbortController(); $('#stop').hidden = false; sync();
+  $('#out').replaceChildren(); status('Шаг 1 из 2: ищу подсказки на фото (до минуты)…');
+  try {
+    const imgs = await withTiles(file);
+    const opt = { images: imgs, signal: ctl.signal, modelTier: 'complex' };
+    const first = await ask(promptText(imgs.length), opt);
+    let r = first;
+    status('Шаг 2 из 2: проверяю вывод и уточняю улицу…');
+    try { r = await ask(checkText(imgs.length, first), opt); }
+    catch (e2) { if (e2 && e2.code === 'cancelled') throw e2; }
+    if (!r || typeof r !== 'object') r = first;
+    render(r); status('');
+  } catch (e) {
+    const c = e && e.code;
+    status(c === 'cancelled' ? 'Остановлено.' : c === 'no_key' ? 'Сначала введите API-ключ в настройках.' : c === 'bad_key' ? 'Ключ не подошёл. Проверьте его в настройках.' : c === 'rate_limited' ? 'Лимит запросов или средства на ключе закончились. Повторите позже.' : 'Ошибка: ' + ((e && e.message) || 'не удалось получить ответ'), c !== 'cancelled');
+  } finally { ctl = null; $('#stop').hidden = true; sync(); }
+});
+$('#stop').addEventListener('click', () => ctl && ctl.abort());
+
+function render(r) {
+  if (!r || typeof r !== 'object') throw 0;
+  const p = el('div', 'panel');
+  p.append(el('h2', '', String(r.place || 'Место не определено')));
+  p.append(el('div', 'sub', [r.city, r.country].filter(Boolean).map(String).join(', ')));
+  const street = String(r.street || '').trim();
+  const sc = Math.max(0, Math.min(100, Math.round(Number(r.street_confidence) || 0)));
+  const sb = el('div', 'street' + (street ? '' : ' none'));
+  sb.append(el('b', '', street ? 'Улица: ' + street : 'Улицу определить не удалось'));
+  sb.append(el('span', '', street ? 'Уверенность в улице ' + sc + '%' + (sc < 50 ? '. Проверьте по карте.' : '') : 'Не хватает читаемых подсказок, поэтому показан район или город.'));
+  p.append(sb);
+
+  const conf = Math.max(0, Math.min(100, Math.round(Number(r.confidence) || 0)));
+  const m = el('div', 'meter'); m.style.setProperty('--c', conf >= 70 ? 'var(--ok)' : conf >= 40 ? 'var(--mid)' : 'var(--low)');
+  m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Уверенность ' + conf + '%');
+  for (let i = 0; i < 20; i++) m.append(el('i', i < Math.round(conf / 5) ? 'on' : ''));
+  p.append(m, el('div', 'conf', 'Уверенность ' + conf + '%'));
+  if (r.summary) p.append(el('p', '', String(r.summary)));
+
+  const lat = num(r.lat, 90), lng = num(r.lng, 180);
+  const chips = el('div', 'chips');
+  if (lat != null && lng != null) {
+    chips.append(el('span', 'chip', lat.toFixed(4) + ', ' + lng.toFixed(4)));
+    const c = el('span', 'chip'), a = el('a', '', 'Открыть на карте');
+    a.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=13/${lat}/${lng}`; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    c.append(a); chips.append(c);
+    const c2 = el('span', 'chip'), a2 = el('a', '', 'Street View');
+    a2.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`; a2.target = '_blank'; a2.rel = 'noopener noreferrer';
+    c2.append(a2); chips.append(c2);
+  }
+  const PR = { street: 'улица', district: 'район', city: 'город', region: 'регион', country: 'страна' };
+  if (r.precision) chips.append(el('span', 'chip', 'Точность: ' + (PR[r.precision] || String(r.precision))));
+  if (gps) chips.append(el('span', 'chip', 'GPS из файла: ' + gps.lat.toFixed(4) + ', ' + gps.lng.toFixed(4)));
+  if (chips.children.length) p.append(chips);
+
+  const alts = (Array.isArray(r.alternatives) ? r.alternatives : []).slice(0, 3);
+  if (lat != null && lng != null) {
+    let s = '<svg class="map" viewBox="0 0 360 180" role="img" aria-label="Положение на схеме мира">';
+    for (let x = 0; x <= 360; x += 30) s += `<line class="g" x1="${x}" y1="0" x2="${x}" y2="180"/>`;
+    for (let y = 0; y <= 180; y += 30) s += `<line class="g" x1="0" y1="${y}" x2="360" y2="${y}"/>`;
+    alts.forEach(a => { const la = num(a.lat, 90), lo = num(a.lng, 180); if (la != null && lo != null) s += `<circle class="alt" cx="${lo + 180}" cy="${90 - la}" r="2"/>`; });
+    s += `<circle class="ring" cx="${lng + 180}" cy="${90 - lat}" r="7"/><circle class="me" cx="${lng + 180}" cy="${90 - lat}" r="3"/></svg>`;
+    const w = el('div'); w.innerHTML = s; p.append(w);
+  }
+
+  const clues = (Array.isArray(r.clues) ? r.clues : []).slice(0, 6);
+  if (clues.length) {
+    p.append(el('h3', '', 'На чём основан вывод'));
+    const ul = el('ul', 'list');
+    clues.forEach(c => { const li = el('li'); li.append(el('b', '', String(c.kind || 'Подсказка')), el('span', '', String(c.detail || ''))); ul.append(li); });
+    p.append(ul);
+  }
+  if (alts.length) {
+    p.append(el('h3', '', 'Другие варианты'));
+    const ul = el('ul', 'list');
+    alts.forEach(a => { const li = el('li'); li.append(el('b', '', String(a.name || '—')), el('span', '', 'Уверенность ' + Math.max(0, Math.min(100, Math.round(Number(a.confidence) || 0))) + '%')); ul.append(li); });
+    p.append(ul);
+  }
+  $('#out').replaceChildren(p);
+}
+</script>
+</body>
+</html>
