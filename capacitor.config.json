@@ -1,0 +1,6 @@
+{
+  "appId": "app.fluxhide.photo",
+  "appName": "FluxHide",
+  "webDir": "www",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

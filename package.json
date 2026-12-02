@@ -1,0 +1,28 @@
+{
+  "name": "fluxhide",
+  "version": "1.0.0",
+  "description": "FluxHide: AI photo geolocation",
+  "author": "FluxHide",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "app.fluxhide.photo",
+    "productName": "FluxHide",
+    "directories": { "output": "dist" },
+    "files": ["electron/**/*", "www/**/*", "package.json"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}
