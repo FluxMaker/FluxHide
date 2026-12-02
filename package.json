@@ -22,7 +22,7 @@
     "productName": "FluxHide",
     "directories": { "output": "dist" },
     "files": ["electron/**/*", "www/**/*", "package.json"],
-    "win": { "target": ["nsis", "portable"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "win": { "target": ["portable"] },
+    "portable": { "artifactName": "FluxHide.exe" }
   }
 }

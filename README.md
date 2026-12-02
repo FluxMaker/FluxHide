@@ -8,12 +8,12 @@
    Важно: должна загрузиться скрытая папка `.github/workflows/build.yml`. Если её нет, создайте файл с таким путём вручную (Add file → Create new file) и вставьте содержимое из архива.
 2. Откройте вкладку **Actions** → **Build FluxHide** → **Run workflow** (сборка также стартует после каждого push).
 3. Через 5–15 минут внизу страницы запуска появятся **Artifacts**:
-   - `FluxHide-windows` — установщик и portable .exe
+   - `FluxHide-windows` — `FluxHide.exe` (portable, без установки)
    - `FluxHide-android` — `app-debug.apk`
    - `FluxHide-ios-unsigned` — `FluxHide-unsigned.ipa`
 
 ## Первый запуск
-Нужен ключ API Anthropic (console.anthropic.com → API Keys). Вставьте его в «Настройки ИИ» и нажмите «Сохранить». Ключ хранится только на устройстве. Запросы оплачиваются с этого ключа.
+Нужен ключ API Anthropic (console.anthropic.com → API Keys). Вставьте его в «Настройки ИИ», нажмите «Проверить ключ и загрузить модели» и выберите модель в списке. Ключ хранится только на устройстве. Запросы оплачиваются с этого ключа.
 
 ## Установка
 - **Windows:** запустите .exe. SmartScreen может предупредить, потому что подписи нет: «Подробнее» → «Выполнить в любом случае».
